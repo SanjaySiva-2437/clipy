@@ -14,6 +14,7 @@ import {
   parseWindowProps,
   parseXdpyinfoSize,
   parseXrandrMonitors,
+  pickAvfoundationMicrophone,
   primaryFirst,
 } from "../src/sources.js";
 
@@ -87,6 +88,20 @@ describe("macOS parsers", () => {
       { index: 0, name: "MacBook Pro Microphone" },
       { index: 1, name: "ZoomAudioDevice" },
     ]);
+  });
+
+  it("picks a microphone by exact name, then index, then part of a name", () => {
+    const audio = [
+      { index: 0, name: "iPhone 15 Microphone" },
+      { index: 1, name: "MacBook Pro Microphone" },
+      { index: 2, name: "15" },
+    ];
+    expect(pickAvfoundationMicrophone(audio, "macbook pro microphone")).toBe("1");
+    expect(pickAvfoundationMicrophone(audio, "1")).toBe("1");
+    expect(pickAvfoundationMicrophone(audio, "15")).toBe("2");
+    expect(pickAvfoundationMicrophone(audio, "iphone")).toBe("0");
+    expect(pickAvfoundationMicrophone([], "3")).toBe("3");
+    expect(pickAvfoundationMicrophone(audio, "USB")).toBeNull();
   });
 
   it("keeps only the screens, in screen order, with their device index", () => {

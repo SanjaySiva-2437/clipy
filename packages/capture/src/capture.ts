@@ -23,6 +23,7 @@ import {
   listDshowAudio,
   parseSourceId,
   parseWindowGeometry,
+  pickAvfoundationMicrophone,
   primaryFirst,
   windowsScreens,
   type ScreenInfo,
@@ -242,10 +243,8 @@ async function resolveMac(options: CaptureOptions, base: Omit<CapturePlan, "vide
   let audio: AudioInput | undefined;
   if (options.microphone) {
     if (typeof options.microphone === "string") {
-      const want = options.microphone.toLowerCase();
-      const match = devices?.audio.find((d) => d.name.toLowerCase() === want) ?? devices?.audio.find((d) => d.name.toLowerCase().includes(want));
-      if (match) audio = { backend: "avfoundation", device: String(match.index) };
-      else if (/^\d+$/.test(options.microphone)) audio = { backend: "avfoundation", device: options.microphone };
+      const device = pickAvfoundationMicrophone(devices?.audio ?? [], options.microphone);
+      if (device !== null) audio = { backend: "avfoundation", device };
       else {
         const names = devices?.audio.map((d) => `"${d.name}"`).join(", ") || "none listed";
         throw new Error(`no microphone named "${options.microphone}" (available: ${names})`);

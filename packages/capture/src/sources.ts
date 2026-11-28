@@ -158,6 +158,20 @@ export function avfoundationScreens(devices: AvfoundationDevices): { index: numb
     .sort((a, b) => a.screen - b.screen);
 }
 
+/**
+ * The avfoundation audio device for a requested microphone: an exact name,
+ * else an index, else part of a name. The index goes before the partial match,
+ * so "1" is not taken to mean "iPhone 15 Microphone".
+ */
+export function pickAvfoundationMicrophone(audio: AvfoundationDevices["audio"], wanted: string): string | null {
+  const want = wanted.toLowerCase();
+  const exact = audio.find((d) => d.name.toLowerCase() === want);
+  if (exact) return String(exact.index);
+  if (/^\d+$/.test(wanted)) return wanted;
+  const partial = audio.find((d) => d.name.toLowerCase().includes(want));
+  return partial ? String(partial.index) : null;
+}
+
 export async function listAvfoundation(run: Runner = realRunner, env: NodeJS.ProcessEnv = process.env): Promise<AvfoundationDevices | null> {
   const ffmpeg = ffmpegPath("darwin", env);
   if (!ffmpeg) return null;
